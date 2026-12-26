@@ -1,24 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/playfair-display/wght-italic.css";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { getSiteSettings, getTours } from "@/lib/cms";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { TravelAgencyJsonLd } from "@/components/seo/JsonLd";
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-playfair",
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
 
 export const viewport: Viewport = {
   themeColor: "#FAF9F6",
@@ -93,7 +80,7 @@ export default async function RootLayout({
   const [settings, tours] = await Promise.all([getSiteSettings(), getTours()]);
 
   return (
-    <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
+    <html lang="en">
       <body className="min-h-screen bg-[#FAF9F6] text-[#181818] antialiased selection:bg-[#E5DFD7] selection:text-[#181818]">
         <TravelAgencyJsonLd settings={settings} />
         <SiteShell settings={settings} tours={tours}>
