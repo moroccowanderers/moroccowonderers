@@ -37,8 +37,12 @@ export async function DELETE(_request: Request, context: RouteContext) {
     const removed = await deleteGalleryItemCms(id);
 
     // Clean up from Vercel Blob if the image was uploaded there
+    const hasVercelBlob = Boolean(
+      process.env.BLOB_READ_WRITE_TOKEN?.trim() ||
+        process.env.BLOB_STORE_ID?.trim()
+    );
     if (
-      process.env.BLOB_READ_WRITE_TOKEN &&
+      hasVercelBlob &&
       removed.src.includes("public.blob.vercel-storage.com")
     ) {
       try {

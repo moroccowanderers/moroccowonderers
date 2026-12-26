@@ -58,7 +58,13 @@ export async function POST(request: Request) {
     const filename = sanitizeFilename(file.name);
 
     // Production & Blob-enabled environments: upload to Vercel Blob
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
+    // Supports both Vercel OIDC (BLOB_STORE_ID + VERCEL_OIDC_TOKEN) and static BLOB_READ_WRITE_TOKEN
+    const hasVercelBlob = Boolean(
+      process.env.BLOB_READ_WRITE_TOKEN?.trim() ||
+        process.env.BLOB_STORE_ID?.trim()
+    );
+
+    if (hasVercelBlob) {
       const blob = await put(`morocco-wanderers/${filename}`, file, {
         access: "public",
       });
@@ -80,7 +86,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Vercel Blob is not configured yet (missing BLOB_READ_WRITE_TOKEN). Create a Blob Store in Vercel Storage, or paste an external HTTPS image URL.",
+          "Vercel Blob is not configured yet (missing BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN). Connect a Blob Store in Vercel Storage, or paste an external HTTPS image URL.",
       },
       { status: 503 }
     );
