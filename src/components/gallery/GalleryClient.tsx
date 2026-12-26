@@ -6,30 +6,35 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, MapPin, Expand } from "lucide-react";
 import {
-  GALLERY_MEDIA,
   MEDIA_CATEGORIES,
+  type MediaAsset,
   type MediaCategory,
 } from "@/data/media";
 import { Reveal, EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 import { Lightbox } from "@/components/ui/Lightbox";
 
-export function GalleryClient() {
+interface GalleryClientProps {
+  photos: MediaAsset[];
+  totalTours: number;
+}
+
+export function GalleryClient({ photos, totalTours }: GalleryClientProps) {
   const [selectedCategory, setSelectedCategory] =
     useState<MediaCategory>("All");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const filteredPhotos = useMemo(() => {
-    if (selectedCategory === "All") return GALLERY_MEDIA;
-    return GALLERY_MEDIA.filter((item) => item.category === selectedCategory);
-  }, [selectedCategory]);
+    if (selectedCategory === "All") return photos;
+    return photos.filter((item) => item.category === selectedCategory);
+  }, [photos, selectedCategory]);
 
   const counts = useMemo(() => {
-    const map: Record<string, number> = { All: GALLERY_MEDIA.length };
-    for (const item of GALLERY_MEDIA) {
+    const map: Record<string, number> = { All: photos.length };
+    for (const item of photos) {
       map[item.category] = (map[item.category] ?? 0) + 1;
     }
     return map;
-  }, []);
+  }, [photos]);
 
   return (
     <div className="bg-[#FAF9F6] pt-28 pb-24 sm:pt-36 sm:pb-28">
@@ -37,7 +42,7 @@ export function GalleryClient() {
         {/* Editorial Header */}
         <Reveal className="max-w-3xl">
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#6B6661]">
-            High Atlas Lookbook · {GALLERY_MEDIA.length} Photographs
+            High Atlas Lookbook · {photos.length} Photographs
           </p>
           <h1 className="mt-3 font-serif text-4xl sm:text-6xl text-[#181818] leading-[1.08]">
             Light, stone, and stillness across the Atlas.
@@ -167,7 +172,7 @@ export function GalleryClient() {
               href="/#experiences"
               className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD7] bg-white px-6 py-3 text-xs font-medium text-[#181818] hover:border-[#181818] transition-colors"
             >
-              Browse 13 Experiences
+              Browse {totalTours} Experiences
             </Link>
             <Link
               href="/contact"

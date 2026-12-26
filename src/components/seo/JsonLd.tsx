@@ -1,32 +1,37 @@
 import React from "react";
-import { siteConfig } from "@/data/site";
-import { getMedia } from "@/data/media";
 import type { Tour } from "@/data/tours";
+import type { MediaAsset } from "@/data/media";
+import type { SiteSettings } from "@/lib/cms-types";
 
-export function TravelAgencyJsonLd() {
+function absoluteUrl(baseUrl: string, src: string): string {
+  if (/^https?:\/\//i.test(src)) return src;
+  return `${baseUrl.replace(/\/$/, "")}${src.startsWith("/") ? src : `/${src}`}`;
+}
+
+export function TravelAgencyJsonLd({ settings }: { settings: SiteSettings }) {
   const schema = {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
-    name: siteConfig.name,
-    url: siteConfig.url,
-    logo: `${siteConfig.url}${siteConfig.logo}`,
-    image: `${siteConfig.url}${siteConfig.ogImage}`,
-    description: siteConfig.description,
-    email: siteConfig.email,
-    telephone: siteConfig.phoneDisplay,
+    name: settings.name,
+    url: settings.url,
+    logo: absoluteUrl(settings.url, settings.logo),
+    image: absoluteUrl(settings.url, settings.ogImage),
+    description: settings.description,
+    email: settings.email,
+    telephone: settings.phoneDisplay,
     areaServed: {
       "@type": "Place",
       name: "High Atlas Mountains, Mount Toubkal, Marrakech, Morocco",
     },
     address: {
       "@type": "PostalAddress",
-      streetAddress: siteConfig.address.street,
-      addressLocality: siteConfig.address.city,
-      addressRegion: siteConfig.address.region,
-      postalCode: siteConfig.address.postalCode,
-      addressCountry: siteConfig.address.country,
+      streetAddress: settings.address.street,
+      addressLocality: settings.address.city,
+      addressRegion: settings.address.region,
+      postalCode: settings.address.postalCode,
+      addressCountry: settings.address.country,
     },
-    sameAs: [siteConfig.social.instagram],
+    sameAs: settings.social.instagram ? [settings.social.instagram] : [],
   };
 
   return (
@@ -37,15 +42,22 @@ export function TravelAgencyJsonLd() {
   );
 }
 
-export function TouristTripJsonLd({ tour }: { tour: Tour }) {
-  const cover = getMedia(tour.coverImageId);
+export function TouristTripJsonLd({
+  tour,
+  cover,
+  settings,
+}: {
+  tour: Tour;
+  cover: MediaAsset;
+  settings: SiteSettings;
+}) {
   const schema = {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
     name: tour.title,
     description: tour.summary,
-    url: `${siteConfig.url}/tours/${tour.slug}/`,
-    image: `${siteConfig.url}${cover.src}`,
+    url: `${settings.url}/tours/${tour.slug}/`,
+    image: absoluteUrl(settings.url, cover.src),
     touristType: tour.categories,
     itinerary: {
       "@type": "ItemList",
@@ -59,15 +71,15 @@ export function TouristTripJsonLd({ tour }: { tour: Tour }) {
     },
     provider: {
       "@type": "TravelAgency",
-      name: siteConfig.name,
-      url: siteConfig.url,
+      name: settings.name,
+      url: settings.url,
     },
     offers: {
       "@type": "Offer",
       price: tour.startingPriceEur,
       priceCurrency: "EUR",
       availability: "https://schema.org/InStock",
-      url: `${siteConfig.url}/tours/${tour.slug}/`,
+      url: `${settings.url}/tours/${tour.slug}/`,
     },
   };
 

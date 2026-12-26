@@ -5,16 +5,44 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Clock, Mountain } from "lucide-react";
 import type { Tour } from "@/data/tours";
-import { getMedia } from "@/data/media";
+import { GALLERY_MEDIA, type MediaAsset } from "@/data/media";
 import { EditorialCard } from "@/components/motion/MotionPrimitives";
 
 interface TourCardProps {
   tour: Tour;
+  gallery?: MediaAsset[];
   index?: number;
 }
 
-export function TourCard({ tour, index = 0 }: TourCardProps) {
-  const cover = getMedia(tour.coverImageId);
+function findMedia(idOrUrl: string, gallery: MediaAsset[]): MediaAsset {
+  const byId = gallery.find((m) => m.id === idOrUrl);
+  if (byId) return byId;
+  const bySrc = gallery.find((m) => m.src === idOrUrl);
+  if (bySrc) return bySrc;
+  if (idOrUrl.startsWith("/") || idOrUrl.startsWith("http")) {
+    return {
+      id: idOrUrl,
+      index: 0,
+      src: idOrUrl,
+      width: 960,
+      height: 1280,
+      alt: "High Atlas trekking photograph",
+      caption: "High Atlas Expedition",
+      location: "High Atlas, Morocco",
+      category: "Berber Valleys",
+      focalPoint: "50% 50%",
+      aspectClass: "aspect-[4/5]",
+    };
+  }
+  return gallery[0] ?? GALLERY_MEDIA[0];
+}
+
+export function TourCard({
+  tour,
+  gallery = GALLERY_MEDIA,
+  index = 0,
+}: TourCardProps) {
+  const cover = findMedia(tour.coverImageId, gallery);
 
   const badgeStyles =
     tour.badge?.tone === "terracotta" ||

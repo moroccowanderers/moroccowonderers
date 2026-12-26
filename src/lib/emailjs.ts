@@ -4,6 +4,7 @@ import { siteConfig } from "@/data/site";
 export interface InquiryEmailPayload {
   from_name: string;
   from_email: string;
+  to_email?: string;
   experience: string;
   preferred_date: string;
   guests: string;
@@ -47,7 +48,7 @@ export async function sendInquiryEmail(
     from_name: payload.from_name,
     from_email: payload.from_email,
     reply_to: payload.from_email,
-    to_email: siteConfig.email,
+    to_email: payload.to_email || siteConfig.email,
     experience: payload.experience,
     preferred_date: payload.preferred_date || "Flexible",
     guests: payload.guests,

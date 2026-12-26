@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { siteConfig } from "@/data/site";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
+import { getSiteSettings, getTours } from "@/lib/cms";
+import { SiteShell } from "@/components/layout/SiteShell";
 import { TravelAgencyJsonLd } from "@/components/seo/JsonLd";
 
 const playfair = Playfair_Display({
@@ -27,74 +26,79 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: `${siteConfig.name} — Luxury High Atlas Trekking & Mount Toubkal Expeditions`,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  keywords: [
-    "Morocco trekking",
-    "Mount Toubkal ascent",
-    "High Atlas expeditions",
-    "luxury trekking Morocco",
-    "Berber valleys tour",
-    "Imlil day trip from Marrakech",
-    "Lac d'Ifni trek",
-    "Ouanoukrim summit",
-    "Marrakech mountain guide",
-  ],
-  authors: [{ name: siteConfig.name, url: siteConfig.url }],
-  creator: siteConfig.name,
-  publisher: siteConfig.name,
-  alternates: {
-    canonical: "/",
-    languages: {
-      "en-US": "/",
-      "x-default": "/",
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    metadataBase: new URL(settings.url || "https://moroccowanderers.com"),
+    title: {
+      default: `${settings.name} — Luxury High Atlas Trekking & Mount Toubkal Expeditions`,
+      template: `%s | ${settings.name}`,
     },
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: `${siteConfig.name} — High Atlas & Mount Toubkal Expeditions`,
-    description: siteConfig.description,
-    images: [
-      {
-        url: siteConfig.ogImage,
-        width: 960,
-        height: 1280,
-        alt: "High Atlas snow-capped peaks above a sea of clouds — Morocco Wanderers",
-      },
+    description: settings.description,
+    keywords: [
+      "Morocco trekking",
+      "Mount Toubkal ascent",
+      "High Atlas expeditions",
+      "luxury trekking Morocco",
+      "Berber valleys tour",
+      "Imlil day trip from Marrakech",
+      "Lac d'Ifni trek",
+      "Ouanoukrim summit",
+      "Marrakech mountain guide",
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} — High Atlas Trekking & Berber Hospitality`,
-    description: siteConfig.description,
-    images: [siteConfig.ogImage],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+    authors: [{ name: settings.name, url: settings.url }],
+    creator: settings.name,
+    publisher: settings.name,
+    alternates: {
+      canonical: "/",
+      languages: {
+        "en-US": "/",
+        "x-default": "/",
+      },
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: settings.url,
+      siteName: settings.name,
+      title: `${settings.name} — High Atlas & Mount Toubkal Expeditions`,
+      description: settings.description,
+      images: [
+        {
+          url: settings.ogImage,
+          width: 960,
+          height: 1280,
+          alt: `High Atlas snow-capped peaks above a sea of clouds — ${settings.name}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${settings.name} — High Atlas Trekking & Berber Hospitality`,
+      description: settings.description,
+      images: [settings.ogImage],
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [settings, tours] = await Promise.all([getSiteSettings(), getTours()]);
+
   return (
     <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
       <body className="min-h-screen bg-[#FAF9F6] text-[#181818] antialiased selection:bg-[#E5DFD7] selection:text-[#181818]">
-        <TravelAgencyJsonLd />
-        <Navbar />
-        <main>{children}</main>
-        <Footer />
+        <TravelAgencyJsonLd settings={settings} />
+        <SiteShell settings={settings} tours={tours}>
+          {children}
+        </SiteShell>
       </body>
     </html>
   );

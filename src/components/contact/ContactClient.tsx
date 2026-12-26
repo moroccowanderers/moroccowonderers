@@ -14,13 +14,23 @@ import {
   Phone,
   Send,
 } from "lucide-react";
-import { TOURS } from "@/data/tours";
 import { EDITORIAL_MEDIA } from "@/data/media";
-import { siteConfig, buildWhatsAppUrl, buildMailtoUrl } from "@/data/site";
+import {
+  buildMailtoLink,
+  buildWhatsAppLink,
+  type CmsTour,
+  type SiteSettings,
+} from "@/lib/cms-types";
 import { sendInquiryEmail } from "@/lib/emailjs";
 import { Reveal } from "@/components/motion/MotionPrimitives";
+import { LocationMapSection } from "@/components/shared/LocationMapSection";
 
-export function ContactClient() {
+interface ContactClientProps {
+  tours: CmsTour[];
+  settings: SiteSettings;
+}
+
+export function ContactClient({ tours, settings }: ContactClientProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [experience, setExperience] = useState("Bespoke High Atlas Itinerary");
@@ -32,7 +42,7 @@ export function ContactClient() {
   const [submitted, setSubmitted] = useState(false);
 
   const formattedMessage = [
-    `Hello Morocco Wanderers,`,
+    `Hello ${settings.name},`,
     ``,
     `Name: ${name || "Guest"}`,
     `Email: ${email || "Not provided"}`,
@@ -44,9 +54,13 @@ export function ContactClient() {
     .filter(Boolean)
     .join("\n");
 
-  const whatsappUrl = buildWhatsAppUrl(formattedMessage);
-  const mailtoUrl = buildMailtoUrl(
-    `Trip Inquiry: ${experience} — ${name || "Morocco Wanderers Guest"}`,
+  const whatsappUrl = buildWhatsAppLink(
+    settings.whatsappNumber,
+    formattedMessage
+  );
+  const mailtoUrl = buildMailtoLink(
+    settings.email,
+    `Trip Inquiry: ${experience} — ${name || `${settings.name} Guest`}`,
     formattedMessage
   );
 
@@ -59,6 +73,7 @@ export function ContactClient() {
       await sendInquiryEmail({
         from_name: name.trim(),
         from_email: email.trim(),
+        to_email: settings.email,
         experience,
         preferred_date: preferredDate || "Flexible",
         guests,
@@ -156,7 +171,7 @@ export function ContactClient() {
                       <option value="Bespoke High Atlas Itinerary">
                         Bespoke Custom High Atlas Itinerary
                       </option>
-                      {TOURS.map((tour) => (
+                      {tours.map((tour) => (
                         <option key={tour.slug} value={tour.title}>
                           {tour.title} ({tour.durationLabel})
                         </option>
@@ -284,10 +299,11 @@ export function ContactClient() {
                       Your trip inquiry has been sent.
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-[#6B6661] font-light">
-                      Thank you, <strong className="text-[#181818]">{name}</strong>.
-                      Your message has been delivered to our Marrakech mountain
-                      desk ({siteConfig.email}). We will reply personally within
-                      a few hours.
+                      Thank you,{" "}
+                      <strong className="text-[#181818]">{name}</strong>. Your
+                      message has been delivered to our Marrakech mountain desk
+                      ({settings.email}). We will reply personally within a few
+                      hours.
                     </p>
                   </div>
 
@@ -340,11 +356,12 @@ export function ContactClient() {
                   Marrakech departures.
                 </p>
                 <p className="mt-3 text-sm font-medium text-[#181818]">
-                  {siteConfig.phoneDisplay}
+                  {settings.phoneDisplay}
                 </p>
                 <a
-                  href={buildWhatsAppUrl(
-                    "Hello Morocco Wanderers, I would like to ask about High Atlas tours."
+                  href={buildWhatsAppLink(
+                    settings.whatsappNumber,
+                    `Hello ${settings.name}, I would like to ask about High Atlas tours.`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -361,7 +378,7 @@ export function ContactClient() {
             <Reveal delay={0.14}>
               <div className="rounded-2xl border border-[#E5DFD7] bg-white p-7 space-y-5">
                 <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-[#181818]">
-                  Marrakech &amp; High Atlas Base
+                  {settings.baseLocation}
                 </h3>
 
                 <div className="space-y-4 text-sm text-[#6B6661] font-light">
@@ -374,10 +391,7 @@ export function ContactClient() {
                       <p className="font-medium text-[#181818]">
                         Departure Hubs
                       </p>
-                      <p>
-                        Private riad pickup across Marrakech Medina, Gueliz, and
-                        Palmeraie, or direct trailhead greeting in Imlil (1,740m).
-                      </p>
+                      <p>{settings.departureHubsText}</p>
                     </div>
                   </div>
 
@@ -391,10 +405,10 @@ export function ContactClient() {
                         Phone &amp; WhatsApp
                       </p>
                       <a
-                        href={`tel:${siteConfig.phoneHref}`}
+                        href={`tel:${settings.phoneHref}`}
                         className="hover:text-[#181818] underline underline-offset-4"
                       >
-                        {siteConfig.phoneDisplay}
+                        {settings.phoneDisplay}
                       </a>
                     </div>
                   </div>
@@ -407,10 +421,10 @@ export function ContactClient() {
                     <div>
                       <p className="font-medium text-[#181818]">Direct Email</p>
                       <a
-                        href={`mailto:${siteConfig.email}`}
+                        href={`mailto:${settings.email}`}
                         className="hover:text-[#181818] underline underline-offset-4"
                       >
-                        {siteConfig.email}
+                        {settings.email}
                       </a>
                     </div>
                   </div>
@@ -424,12 +438,15 @@ export function ContactClient() {
                       <p className="font-medium text-[#181818]">
                         Response Hours
                       </p>
-                      <p>Daily 08:00 – 21:00 WET (Morocco Time)</p>
+                      <p>{settings.responseHours}</p>
                     </div>
                   </div>
                 </div>
               </div>
             </Reveal>
+
+            {/* Interactive Map (Admin Configurable) */}
+            <LocationMapSection map={settings.map} compact />
 
             {/* Editorial Photography Card */}
             <Reveal delay={0.2}>
@@ -440,7 +457,9 @@ export function ContactClient() {
                   fill
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover"
-                  style={{ objectPosition: EDITORIAL_MEDIA.contactHero.focalPoint }}
+                  style={{
+                    objectPosition: EDITORIAL_MEDIA.contactHero.focalPoint,
+                  }}
                 />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#181818]/75 to-transparent p-5">
                   <p className="text-[10px] uppercase tracking-[0.18em] text-[#E5DFD7]">

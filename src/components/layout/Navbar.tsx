@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { BRAND_LOGO } from "@/data/media";
-import { buildWhatsAppUrl } from "@/data/site";
+import { buildWhatsAppLink, type SiteSettings } from "@/lib/cms-types";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 
 const NAV_LINKS = [
@@ -18,7 +18,11 @@ const NAV_LINKS = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
-export function Navbar() {
+interface NavbarProps {
+  settings: SiteSettings;
+}
+
+export function Navbar({ settings }: NavbarProps) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -47,6 +51,7 @@ export function Navbar() {
   }, [mobileOpen]);
 
   const isTransparent = isHome && !scrolled && !mobileOpen;
+  const logoSrc = settings.logo || BRAND_LOGO.src;
 
   return (
     <>
@@ -61,13 +66,13 @@ export function Navbar() {
           {/* Brand Logo */}
           <Link
             href="/"
-            aria-label="Morocco Wanderers Home"
+            aria-label={`${settings.name} Home`}
             className="relative flex items-center gap-3 group"
           >
             <div className="relative h-12 w-20 sm:h-13 sm:w-22 shrink-0">
               <Image
-                src={BRAND_LOGO.src}
-                alt={BRAND_LOGO.alt}
+                src={logoSrc}
+                alt={settings.name}
                 fill
                 priority
                 sizes="96px"
@@ -187,8 +192,9 @@ export function Navbar() {
                 <ArrowUpRight className="h-4 w-4" strokeWidth={1.5} />
               </Link>
               <a
-                href={buildWhatsAppUrl(
-                  "Hello Morocco Wanderers, I would like to inquire about a High Atlas expedition."
+                href={buildWhatsAppLink(
+                  settings.whatsappNumber,
+                  `Hello ${settings.name}, I would like to inquire about a High Atlas expedition.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

@@ -1,32 +1,46 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { TOURS, getTourBySlug, getRelatedTours } from "@/data/tours";
-import { getMedia } from "@/data/media";
-import { siteConfig } from "@/data/site";
+import {
+  getGallery,
+  getRelatedToursCms,
+  getSiteSettings,
+  getTourBySlugCms,
+  getTours,
+  resolveTourMedia,
+} from "@/lib/cms";
 import { TourDetailClient } from "@/components/tours/TourDetailClient";
 import { TouristTripJsonLd } from "@/components/seo/JsonLd";
+
+export const revalidate = 3600;
+export const dynamicParams = true;
 
 interface TourPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return TOURS.map((tour) => ({ slug: tour.slug }));
+export async function generateStaticParams() {
+  const tours = await getTours();
+  return tours.map((tour) => ({ slug: tour.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: TourPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const tour = getTourBySlug(slug);
+  const [tour, gallery, settings] = await Promise.all([
+    getTourBySlugCms(slug),
+    getGallery(),
+    getSiteSettings(),
+  ]);
+
   if (!tour) {
     return {
       title: "Experience Not Found",
     };
   }
 
-  const cover = getMedia(tour.coverImageId);
+  const cover = resolveTourMedia(tour.coverImageId, gallery);
 
   return {
     title: `${tour.title} (${tour.durationLabel})`,
@@ -35,9 +49,9 @@ export async function generateMetadata({
       canonical: `/tours/${tour.slug}/`,
     },
     openGraph: {
-      title: `${tour.title} | ${siteConfig.name}`,
+      title: `${tour.title} | ${settings.name}`,
       description: tour.summary,
-      url: `${siteConfig.url}/tours/${tour.slug}/`,
+      url: `${settings.url}/tours/${tour.slug}/`,
       images: [
         {
           url: cover.src,
@@ -52,18 +66,28 @@ export async function generateMetadata({
 
 export default async function TourPage({ params }: TourPageProps) {
   const { slug } = await params;
-  const tour = getTourBySlug(slug);
+  const [tour, gallery, settings] = await Promise.all([
+    getTourBySlugCms(slug),
+    getGallery(),
+    getSiteSettings(),
+  ]);
 
   if (!tour) {
     notFound();
   }
 
-  const relatedTours = getRelatedTours(tour.slug, 3);
+  const relatedTours = await getRelatedToursCms(tour.slug, 3);
+  const cover = resolveTourMedia(tour.coverImageId, gallery);
 
   return (
     <>
-      <TouristTripJsonLd tour={tour} />
-      <TourDetailClient tour={tour} relatedTours={relatedTours} />
+      <TouristTripJsonLd tour={tour} cover={cover} settings={settings} />
+      <TourDetailClient
+        tour={tour}
+        relatedTours={relatedTours}
+        allGallery={gallery}
+        settings={settings}
+      />
     </>
   );
 }

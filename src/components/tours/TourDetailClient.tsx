@@ -26,8 +26,12 @@ import {
   X,
 } from "lucide-react";
 import type { Tour } from "@/data/tours";
-import { getMediaList } from "@/data/media";
-import { siteConfig, buildWhatsAppUrl, buildMailtoUrl } from "@/data/site";
+import { GALLERY_MEDIA, type MediaAsset } from "@/data/media";
+import {
+  buildMailtoLink,
+  buildWhatsAppLink,
+  type SiteSettings,
+} from "@/lib/cms-types";
 import { sendInquiryEmail } from "@/lib/emailjs";
 import {
   Reveal,
@@ -39,13 +43,42 @@ import { TourCard } from "@/components/tours/TourCard";
 interface TourDetailClientProps {
   tour: Tour;
   relatedTours: Tour[];
+  allGallery: MediaAsset[];
+  settings: SiteSettings;
+}
+
+function resolveMediaItem(idOrUrl: string, allGallery: MediaAsset[]): MediaAsset {
+  const byId = allGallery.find((m) => m.id === idOrUrl);
+  if (byId) return byId;
+  const bySrc = allGallery.find((m) => m.src === idOrUrl);
+  if (bySrc) return bySrc;
+  if (idOrUrl.startsWith("/") || idOrUrl.startsWith("http")) {
+    return {
+      id: idOrUrl,
+      index: 0,
+      src: idOrUrl,
+      width: 960,
+      height: 1280,
+      alt: "High Atlas trekking photograph",
+      caption: "High Atlas Expedition",
+      location: "High Atlas, Morocco",
+      category: "Berber Valleys",
+      focalPoint: "50% 50%",
+      aspectClass: "aspect-[4/5]",
+    };
+  }
+  return allGallery[0] ?? GALLERY_MEDIA[0];
 }
 
 export function TourDetailClient({
   tour,
   relatedTours,
+  allGallery,
+  settings,
 }: TourDetailClientProps) {
-  const gallery = getMediaList(tour.galleryImageIds);
+  const gallery = (
+    tour.galleryImageIds.length > 0 ? tour.galleryImageIds : [tour.coverImageId]
+  ).map((id) => resolveMediaItem(id, allGallery));
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [openDays, setOpenDays] = useState<number[]>([1]);
 
@@ -88,8 +121,12 @@ export function TourDetailClient({
       : `Request: Tailor-made private quote`,
   ].join("\n");
 
-  const whatsappHref = buildWhatsAppUrl(inquiryMessage);
-  const mailtoHref = buildMailtoUrl(
+  const whatsappHref = buildWhatsAppLink(
+    settings.whatsappNumber,
+    inquiryMessage
+  );
+  const mailtoHref = buildMailtoLink(
+    settings.email,
     `Inquiry: ${tour.title} (${guests} guests)`,
     inquiryMessage
   );
@@ -112,6 +149,7 @@ export function TourDetailClient({
       await sendInquiryEmail({
         from_name: guestName.trim(),
         from_email: guestEmail.trim(),
+        to_email: settings.email,
         experience: `${tour.title} (${tour.durationLabel})`,
         preferred_date: preferredDate || "Flexible",
         guests: String(guests),
@@ -655,7 +693,7 @@ export function TourDetailClient({
                           </p>
                           <p className="text-xs leading-relaxed text-[#6B6661] font-light">
                             Thank you, {guestName}. We received your request at{" "}
-                            {siteConfig.email} and will reply shortly.
+                            {settings.email} and will reply shortly.
                           </p>
                           <button
                             type="button"
@@ -794,13 +832,18 @@ export function TourDetailClient({
               href="/#experiences"
               className="text-xs font-medium text-[#181818] underline underline-offset-4"
             >
-              View All 13 Experiences
+              View All Experiences
             </Link>
           </Reveal>
 
           <div className="mt-10 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
             {relatedTours.map((rel, idx) => (
-              <TourCard key={rel.slug} tour={rel} index={idx} />
+              <TourCard
+                key={rel.slug}
+                tour={rel}
+                gallery={allGallery}
+                index={idx}
+              />
             ))}
           </div>
         </section>

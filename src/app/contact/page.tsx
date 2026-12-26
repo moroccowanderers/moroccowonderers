@@ -1,6 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
 import { ContactClient } from "@/components/contact/ContactClient";
+import { getSiteSettings, getTours } from "@/lib/cms";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Contact & Custom High Atlas Trips",
@@ -11,6 +14,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
-  return <ContactClient />;
+export default async function ContactPage() {
+  const [tours, settings] = await Promise.all([getTours(), getSiteSettings()]);
+  return <ContactClient tours={tours} settings={settings} />;
 }

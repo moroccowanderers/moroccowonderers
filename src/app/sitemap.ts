@@ -1,35 +1,35 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/data/site";
-import { TOURS } from "@/data/tours";
+import { getSiteSettings, getTours } from "@/lib/cms";
 
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [settings, tours] = await Promise.all([getSiteSettings(), getTours()]);
   const lastModified = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
-      url: `${siteConfig.url}/`,
+      url: `${settings.url}/`,
       lastModified,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: `${siteConfig.url}/gallery/`,
+      url: `${settings.url}/gallery/`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
-      url: `${siteConfig.url}/contact/`,
+      url: `${settings.url}/contact/`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.8,
     },
   ];
 
-  const tourRoutes: MetadataRoute.Sitemap = TOURS.map((tour) => ({
-    url: `${siteConfig.url}/tours/${tour.slug}/`,
+  const tourRoutes: MetadataRoute.Sitemap = tours.map((tour) => ({
+    url: `${settings.url}/tours/${tour.slug}/`,
     lastModified,
     changeFrequency: "monthly",
     priority: 0.9,

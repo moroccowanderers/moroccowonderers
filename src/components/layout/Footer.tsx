@@ -3,42 +3,36 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { BRAND_LOGO } from "@/data/media";
-import { siteConfig, buildWhatsAppUrl } from "@/data/site";
+import {
+  buildWhatsAppLink,
+  type CmsTour,
+  type SiteSettings,
+} from "@/lib/cms-types";
 
-const EXPEDITION_LINKS = [
-  {
-    label: "2 Days Mount Toubkal Ascent",
-    href: "/tours/2-days-mount-toubkal-ascent",
-  },
-  {
-    label: "3 Days Toubkal via Aguelzim",
-    href: "/tours/3-days-toubkal-pass-aguelzim",
-  },
-  {
-    label: "4 Days Ouanoukrim & Toubkal",
-    href: "/tours/4-days-ouanoukrim-toubkal",
-  },
-  {
-    label: "6 Days Toubkal to Lac d'Ifni",
-    href: "/tours/6-days-toubkal-lac-difni",
-  },
-  {
-    label: "10 Days Grand Atlas Expedition",
-    href: "/tours/10-days-grand-atlas-expedition",
-  },
-];
+interface FooterProps {
+  settings: SiteSettings;
+  tours: CmsTour[];
+}
 
-const DAY_AND_CULTURE_LINKS = [
-  { label: "1 Day Imlil Excursion", href: "/tours/1-day-imlil-excursion" },
-  { label: "5 Days Berber Valleys Tour", href: "/tours/5-days-berber-valleys-tour" },
-  { label: "1 Day Tizi Mzik Pass", href: "/tours/1-day-tizi-mzik-pass" },
-  {
-    label: "Lunch with a Berber Family",
-    href: "/tours/lunch-with-a-berber-family",
-  },
-];
+export function Footer({ settings, tours }: FooterProps) {
+  const expeditionLinks = tours
+    .filter(
+      (t) =>
+        t.categories.includes("Toubkal Summits") ||
+        t.categories.includes("Multi-Day Treks")
+    )
+    .slice(0, 5);
 
-export function Footer() {
+  const dayAndCultureLinks = tours
+    .filter(
+      (t) =>
+        t.categories.includes("Day Excursions") ||
+        t.categories.includes("Cultural & Family")
+    )
+    .slice(0, 4);
+
+  const logoSrc = settings.logo || BRAND_LOGO.src;
+
   return (
     <footer className="bg-[#181818] text-[#FAF9F6] border-t border-white/10">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 pt-20 pb-12">
@@ -47,13 +41,13 @@ export function Footer() {
           <div className="lg:col-span-4 space-y-6">
             <Link
               href="/"
-              aria-label="Morocco Wanderers Home"
+              aria-label={`${settings.name} Home`}
               className="inline-block"
             >
               <div className="relative h-16 w-28">
                 <Image
-                  src={BRAND_LOGO.src}
-                  alt={BRAND_LOGO.alt}
+                  src={logoSrc}
+                  alt={settings.name}
                   fill
                   sizes="120px"
                   className="object-contain object-left brightness-0 invert"
@@ -62,28 +56,27 @@ export function Footer() {
             </Link>
 
             <p className="max-w-sm text-sm leading-relaxed text-[#E5DFD7]/75 font-light">
-              Private High Atlas trekking, Mount Toubkal summit ascents, and
-              authentic Berber hospitality departing from Marrakech and Imlil.
+              {settings.description}
             </p>
 
             <div className="flex flex-col gap-2.5 pt-2 text-xs text-[#E5DFD7]/80">
               <div className="flex items-center gap-2.5">
                 <MapPin className="h-3.5 w-3.5 text-[#B06C4E]" strokeWidth={1.5} />
-                <span>{siteConfig.baseLocation}</span>
+                <span>{settings.baseLocation}</span>
               </div>
               <a
-                href={`mailto:${siteConfig.email}`}
+                href={`mailto:${settings.email}`}
                 className="flex items-center gap-2.5 hover:text-white transition-colors"
               >
                 <Mail className="h-3.5 w-3.5 text-[#B06C4E]" strokeWidth={1.5} />
-                <span>{siteConfig.email}</span>
+                <span>{settings.email}</span>
               </a>
               <a
-                href={`tel:${siteConfig.phoneHref}`}
+                href={`tel:${settings.phoneHref}`}
                 className="flex items-center gap-2.5 hover:text-white transition-colors"
               >
                 <Phone className="h-3.5 w-3.5 text-[#B06C4E]" strokeWidth={1.5} />
-                <span>{siteConfig.phoneDisplay}</span>
+                <span>{settings.phoneDisplay}</span>
               </a>
             </div>
           </div>
@@ -91,16 +84,16 @@ export function Footer() {
           {/* Summits & Expeditions */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E5DFD7]/55">
-              Summits & Expeditions
+              Summits &amp; Expeditions
             </h3>
             <ul className="space-y-3 text-sm font-light text-[#E5DFD7]/80">
-              {EXPEDITION_LINKS.map((item) => (
-                <li key={item.href}>
+              {expeditionLinks.map((item) => (
+                <li key={item.slug}>
                   <Link
-                    href={item.href}
+                    href={`/tours/${item.slug}`}
                     className="hover:text-white transition-colors"
                   >
-                    {item.label}
+                    {item.shortTitle || item.title}
                   </Link>
                 </li>
               ))}
@@ -110,16 +103,16 @@ export function Footer() {
           {/* Valleys & Day Escapes */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E5DFD7]/55">
-              Valleys & Day Escapes
+              Valleys &amp; Day Escapes
             </h3>
             <ul className="space-y-3 text-sm font-light text-[#E5DFD7]/80">
-              {DAY_AND_CULTURE_LINKS.map((item) => (
-                <li key={item.href}>
+              {dayAndCultureLinks.map((item) => (
+                <li key={item.slug}>
                   <Link
-                    href={item.href}
+                    href={`/tours/${item.slug}`}
                     className="hover:text-white transition-colors"
                   >
-                    {item.label}
+                    {item.shortTitle || item.title}
                   </Link>
                 </li>
               ))}
@@ -137,7 +130,7 @@ export function Footer() {
                   href="/#experiences"
                   className="hover:text-white transition-colors"
                 >
-                  All 13 Experiences
+                  All {tours.length} Experiences
                 </Link>
               </li>
               <li>
@@ -168,8 +161,9 @@ export function Footer() {
 
             <div className="pt-3">
               <a
-                href={buildWhatsAppUrl(
-                  "Hello Morocco Wanderers, I would like to plan a private trek in the High Atlas."
+                href={buildWhatsAppLink(
+                  settings.whatsappNumber,
+                  `Hello ${settings.name}, I would like to plan a private trek in the High Atlas.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -186,7 +180,7 @@ export function Footer() {
         {/* Bottom Copyright & Locale Row */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-8 text-xs text-[#E5DFD7]/55">
           <p>
-            © {new Date().getFullYear()} {siteConfig.name} ({siteConfig.domain}).
+            © {new Date().getFullYear()} {settings.name} ({settings.domain}).
             All rights reserved.
           </p>
           <div className="flex items-center gap-4">
