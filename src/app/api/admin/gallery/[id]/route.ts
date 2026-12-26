@@ -41,14 +41,19 @@ export async function DELETE(_request: Request, context: RouteContext) {
       process.env.BLOB_READ_WRITE_TOKEN?.trim() ||
         process.env.BLOB_STORE_ID?.trim()
     );
-    if (
-      hasVercelBlob &&
-      removed.src.includes("public.blob.vercel-storage.com")
-    ) {
-      try {
-        await del(removed.src);
-      } catch (blobErr) {
-        console.warn("[Blob Delete Warning]", blobErr);
+    if (hasVercelBlob) {
+      const blobTarget = removed.src.startsWith("/api/media/")
+        ? removed.src.replace(/^\/api\/media\//, "")
+        : removed.src.includes("blob.vercel-storage.com")
+          ? removed.src
+          : null;
+
+      if (blobTarget) {
+        try {
+          await del(blobTarget);
+        } catch (blobErr) {
+          console.warn("[Blob Delete Warning]", blobErr);
+        }
       }
     }
 

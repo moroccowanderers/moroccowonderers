@@ -56,26 +56,44 @@ export async function POST(request: Request) {
     }
 
     const filename = sanitizeFilename(file.name);
+    const buffer = Buffer.from(await file.arrayBuffer());
 
     // Production & Blob-enabled environments: upload to Vercel Blob
     // Supports both Vercel OIDC (BLOB_STORE_ID + VERCEL_OIDC_TOKEN) and static BLOB_READ_WRITE_TOKEN
+    // Works with both Public and Private Blob stores
     const hasVercelBlob = Boolean(
       process.env.BLOB_READ_WRITE_TOKEN?.trim() ||
         process.env.BLOB_STORE_ID?.trim()
     );
 
     if (hasVercelBlob) {
-      const blob = await put(`morocco-wanderers/${filename}`, file, {
-        access: "public",
-      });
-      return NextResponse.json({ url: blob.url, storage: "vercel-blob" });
+      const pathname = `morocco-wanderers/${filename}`;
+      try {
+        const blob = await put(pathname, buffer, {
+          access: "public",
+          contentType: file.type,
+        });
+        return NextResponse.json({ url: blob.url, storage: "vercel-blob" });
+      } catch (pubErr) {
+        const msg = pubErr instanceof Error ? pubErr.message : "";
+        if (/private/i.test(msg)) {
+          const blob = await put(pathname, buffer, {
+            access: "private",
+            contentType: file.type,
+          });
+          return NextResponse.json({
+            url: `/api/media/${blob.pathname}`,
+            storage: "vercel-blob-private",
+          });
+        }
+        throw pubErr;
+      }
     }
 
     // Local development fallback: save into public/images/uploads
     if (process.env.NODE_ENV !== "production") {
       const uploadDir = path.join(process.cwd(), "public", "images", "uploads");
       await mkdir(uploadDir, { recursive: true });
-      const buffer = Buffer.from(await file.arrayBuffer());
       await writeFile(path.join(uploadDir, filename), buffer);
       return NextResponse.json({
         url: `/images/uploads/${filename}`,
