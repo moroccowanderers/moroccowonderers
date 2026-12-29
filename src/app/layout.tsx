@@ -79,7 +79,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "GTM-584SDNX6";
-const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+const GA_MEASUREMENT_ID =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "G-T8MBKR5CXF";
 
 export default async function RootLayout({
   children,
@@ -99,12 +100,18 @@ export default async function RootLayout({
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
-        <Script id="google-tag-manager" strategy="afterInteractive">
+        <Script
+          id="google-analytics-src"
+          src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics-and-gtm" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){window.dataLayer.push(arguments);}
             window.gtag = gtag;
             gtag('js', new Date());
+            gtag('config', ${JSON.stringify(GA_MEASUREMENT_ID)});
             (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
             j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -112,23 +119,6 @@ export default async function RootLayout({
             })(window,document,'script','dataLayer',${JSON.stringify(GTM_ID)});
           `}
         </Script>
-        {GA_MEASUREMENT_ID && (
-          <>
-            <Script
-              id="google-analytics-src"
-              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`}
-              strategy="afterInteractive"
-            />
-            <Script id="google-analytics-config" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){window.dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', ${JSON.stringify(GA_MEASUREMENT_ID)});
-              `}
-            </Script>
-          </>
-        )}
         <TravelAgencyJsonLd settings={settings} />
         <SiteShell settings={settings} tours={tours}>
           {children}
