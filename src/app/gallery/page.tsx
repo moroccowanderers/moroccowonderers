@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { GalleryClient } from "@/components/gallery/GalleryClient";
+import { BreadcrumbJsonLd, GalleryPageJsonLd } from "@/components/seo/JsonLd";
 import { EDITORIAL_MEDIA } from "@/data/media";
 import { getGallery, getSiteSettings, getTours } from "@/lib/cms";
 
@@ -11,17 +12,22 @@ export async function generateMetadata(): Promise<Metadata> {
     getGallery(),
     getSiteSettings(),
   ]);
+  const baseUrl = settings.url.replace(/\/$/, "");
   const cover = gallery[0] ?? EDITORIAL_MEDIA.galleryHero;
+  const title = `High Atlas & Mount Toubkal Photography Lookbook (${gallery.length} Photos)`;
+  const description = `Explore ${gallery.length} original photographs from Mount Toubkal, Lac d'Ifni, Imlil, Berber valleys, waterfalls, and mountain lodges across Morocco's High Atlas.`;
 
   return {
-    title: `Lookbook Gallery — ${gallery.length} High Atlas & Toubkal Photographs`,
-    description: `Explore our editorial archive of ${gallery.length} photographs from Mount Toubkal, Lac d'Ifni, Berber valleys, waterfalls, and mountain lodges across the High Atlas.`,
+    title,
+    description,
     alternates: {
-      canonical: "/gallery/",
+      canonical: "/gallery",
     },
     openGraph: {
-      title: `High Atlas Photography Lookbook | ${settings.name}`,
-      description: `${gallery.length} curated photographs from our High Atlas trekking routes, Mount Toubkal ascents, and Berber villages.`,
+      type: "website",
+      url: `${baseUrl}/gallery`,
+      title: `${title} | ${settings.name}`,
+      description,
       images: [
         {
           url: cover.src,
@@ -31,10 +37,30 @@ export async function generateMetadata(): Promise<Metadata> {
         },
       ],
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${settings.name}`,
+      description,
+      images: [cover.src],
+    },
   };
 }
 
 export default async function GalleryPage() {
-  const [photos, tours] = await Promise.all([getGallery(), getTours()]);
-  return <GalleryClient photos={photos} totalTours={tours.length} />;
+  const [photos, tours, settings] = await Promise.all([
+    getGallery(),
+    getTours(),
+    getSiteSettings(),
+  ]);
+
+  return (
+    <>
+      <BreadcrumbJsonLd
+        settings={settings}
+        items={[{ name: "Home", href: "/" }, { name: "Lookbook Gallery" }]}
+      />
+      <GalleryPageJsonLd photos={photos} settings={settings} />
+      <GalleryClient photos={photos} totalTours={tours.length} />
+    </>
+  );
 }

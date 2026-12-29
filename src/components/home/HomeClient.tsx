@@ -139,42 +139,23 @@ export function HomeClient({
         <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
-              <motion.p
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: EDITORIAL_EASE }}
-                className="mb-5 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#FAF9F6]/85"
-              >
+              <p className="mb-5 inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#FAF9F6]/85">
                 <span className="h-px w-7 bg-[#FAF9F6]/60" />
                 {homepage.hero.eyebrow}
-              </motion.p>
+              </p>
 
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.85,
-                  delay: 0.1,
-                  ease: EDITORIAL_EASE,
-                }}
-                className="font-serif text-4xl sm:text-6xl lg:text-[68px] font-normal leading-[1.06] tracking-[-0.02em] text-[#FAF9F6]"
-              >
+              <h1 className="font-serif text-4xl sm:text-6xl lg:text-[68px] font-normal leading-[1.06] tracking-[-0.02em] text-[#FAF9F6]">
                 {homepage.hero.headline}{" "}
                 {homepage.hero.headlineItalic && (
                   <span className="italic font-normal">
                     {homepage.hero.headlineItalic}
                   </span>
                 )}
-              </motion.h1>
+              </h1>
 
-              <motion.p
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.2, ease: EDITORIAL_EASE }}
-                className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-[#FAF9F6]/85 font-light"
-              >
+              <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-[#FAF9F6]/85 font-light">
                 {homepage.hero.subheadline}
-              </motion.p>
+              </p>
             </div>
 
             {/* Minimalist Scene Editorial Switcher */}
@@ -416,6 +397,7 @@ export function HomeClient({
                   tour={tour}
                   gallery={gallery}
                   index={index}
+                  showPrices={settings.showPrices}
                 />
               ))}
             </div>
@@ -649,7 +631,9 @@ export function HomeClient({
                       </div>
                       <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-3 text-xs">
                         <span className="font-medium">
-                          From €{secondaryFeaturedTour.startingPriceEur} / guest
+                          {settings.showPrices
+                            ? `From €${secondaryFeaturedTour.startingPriceEur} / guest`
+                            : secondaryFeaturedTour.difficulty}
                         </span>
                         <span className="inline-flex items-center gap-1 text-[#E5DFD7] group-hover:text-white">
                           View Traverse
@@ -817,7 +801,153 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* 7. OPTIONAL INTERACTIVE MAP SECTION */}
+      {/* 7. HIGH ATLAS & MOUNT TOUBKAL PLANNING GUIDE (GEO / DIRECT ANSWERS) */}
+      <section
+        id="planning-guide"
+        className="scroll-mt-20 bg-[#FAF9F6] border-t border-[#E5DFD7] py-20 sm:py-24 lg:py-28"
+      >
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <Reveal className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#6B6661]">
+                High Atlas Field Notes
+              </p>
+              <h2 className="mt-3 font-serif text-3xl sm:text-5xl text-[#181818] leading-[1.12]">
+                Essential Mount Toubkal &amp; High Atlas trekking answers.
+              </h2>
+            </div>
+            <p className="max-w-md text-sm sm:text-base leading-relaxed text-[#6B6661] font-light">
+              Practical guidance from our Marrakech and Imlil mountain team on
+              seasons, transfers, routes, and pacing across Morocco&apos;s High
+              Atlas.
+            </p>
+          </Reveal>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <article className="rounded-2xl border border-[#E5DFD7] bg-white p-7 sm:p-8">
+              <h3 className="font-serif text-xl sm:text-2xl text-[#181818]">
+                When is the best time to climb Mount Toubkal and trek the High
+                Atlas?
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#6B6661] font-light">
+                The main non-technical trekking season for Mount Toubkal
+                (4,167m) runs from <strong className="font-medium text-[#181818]">April through November</strong>,
+                with high passes such as Tizi n&apos;Aguelzim (3,560m) and{" "}
+                <Link
+                  href="/tours/6-days-toubkal-lac-difni"
+                  className="text-[#181818] underline underline-offset-4 hover:text-[#B06C4E]"
+                >
+                  Lac d&apos;Ifni
+                </Link>{" "}
+                typically clearest from May to October. From December to March,
+                summit ascents run as winter snow treks using crampons, while
+                lower{" "}
+                <Link
+                  href="/tours/5-days-berber-valleys-tour"
+                  className="text-[#181818] underline underline-offset-4 hover:text-[#B06C4E]"
+                >
+                  Berber valley routes
+                </Link>{" "}
+                and Imlil excursions operate year-round.
+              </p>
+            </article>
+
+            <article className="rounded-2xl border border-[#E5DFD7] bg-white p-7 sm:p-8">
+              <h3 className="font-serif text-xl sm:text-2xl text-[#181818]">
+                How far is Imlil from Marrakech, and where do treks depart?
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#6B6661] font-light">
+                Imlil (1,740m), the main trailhead for Toubkal National Park, is
+                approximately <strong className="font-medium text-[#181818]">90 minutes south of Marrakech</strong>.
+                We arrange private door-to-door transfers from riads and hotels
+                across Marrakech Medina, Gueliz, and Palmeraie, or meet you
+                directly at our mountain base in Imlil.
+              </p>
+            </article>
+
+            <article className="rounded-2xl border border-[#E5DFD7] bg-white p-7 sm:p-8">
+              <h3 className="font-serif text-xl sm:text-2xl text-[#181818]">
+                How do I choose between the 2-day, 3-day, and 4-day Toubkal
+                routes?
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#6B6661] font-light">
+                The{" "}
+                <Link
+                  href="/tours/2-days-mount-toubkal-ascent"
+                  className="text-[#181818] underline underline-offset-4 hover:text-[#B06C4E]"
+                >
+                  2 Days Mount Toubkal Ascent
+                </Link>{" "}
+                follows the direct Mizane Valley trail via Sidi Chamharouch and
+                Refuge du Toubkal (3,207m). For steadier acclimatization and
+                quieter ridges, the{" "}
+                <Link
+                  href="/tours/3-days-toubkal-pass-aguelzim"
+                  className="text-[#181818] underline underline-offset-4 hover:text-[#B06C4E]"
+                >
+                  3 Days Toubkal via Aguelzim
+                </Link>{" "}
+                approaches through Azzaden Valley, while{" "}
+                <Link
+                  href="/tours/4-days-ouanoukrim-toubkal"
+                  className="text-[#181818] underline underline-offset-4 hover:text-[#B06C4E]"
+                >
+                  4 Days Ouanoukrim &amp; Toubkal
+                </Link>{" "}
+                links both 4,000m+ massifs.
+              </p>
+            </article>
+
+            <article className="rounded-2xl border border-[#E5DFD7] bg-white p-7 sm:p-8">
+              <h3 className="font-serif text-xl sm:text-2xl text-[#181818]">
+                What easy day trips and cultural experiences are available from
+                Marrakech?
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#6B6661] font-light">
+                Travelers seeking a relaxed day in the mountains without a
+                summit push can choose the{" "}
+                <Link
+                  href="/tours/1-day-imlil-excursion"
+                  className="text-[#181818] underline underline-offset-4 hover:text-[#B06C4E]"
+                >
+                  1 Day Imlil Excursion
+                </Link>
+                , a scenic ridge walk on{" "}
+                <Link
+                  href="/tours/1-day-tizi-mzik-pass"
+                  className="text-[#181818] underline underline-offset-4 hover:text-[#B06C4E]"
+                >
+                  Tizi Mzik Pass (2,489m)
+                </Link>
+                , the{" "}
+                <Link
+                  href="/tours/sky-tour-oukaimeden"
+                  className="text-[#181818] underline underline-offset-4 hover:text-[#B06C4E]"
+                >
+                  Oukaïmeden Sky Tour
+                </Link>
+                , or a private{" "}
+                <Link
+                  href="/tours/lunch-with-a-berber-family"
+                  className="text-[#181818] underline underline-offset-4 hover:text-[#B06C4E]"
+                >
+                  Lunch with a Berber Family
+                </Link>
+                . Every route can be tailored through our{" "}
+                <Link
+                  href="/contact"
+                  className="text-[#181818] underline underline-offset-4 hover:text-[#B06C4E]"
+                >
+                  Marrakech concierge
+                </Link>
+                .
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. OPTIONAL INTERACTIVE MAP SECTION */}
       {settings.map.enabled && settings.map.showOnHomepage && (
         <LocationMapSection map={settings.map} />
       )}

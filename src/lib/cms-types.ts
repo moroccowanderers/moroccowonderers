@@ -39,6 +39,7 @@ export interface SiteSettings {
   };
   logo: string;
   ogImage: string;
+  showPrices: boolean;
   map: SiteMapConfig;
 }
 

@@ -13,8 +13,8 @@ export default function NotFound() {
           This mountain path leads elsewhere.
         </h1>
         <p className="mt-4 text-sm sm:text-base text-[#6B6661] font-light">
-          Return to our curated collection of thirteen High Atlas expeditions
-          and day escapes departing from Marrakech.
+          Return to our curated collection of private High Atlas expeditions and
+          day escapes departing from Marrakech.
         </p>
         <div className="mt-8">
           <Link

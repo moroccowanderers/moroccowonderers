@@ -10,7 +10,7 @@ import {
   resolveTourMedia,
 } from "@/lib/cms";
 import { TourDetailClient } from "@/components/tours/TourDetailClient";
-import { TouristTripJsonLd } from "@/components/seo/JsonLd";
+import { BreadcrumbJsonLd, TouristTripJsonLd } from "@/components/seo/JsonLd";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -37,21 +37,31 @@ export async function generateMetadata({
   if (!tour) {
     return {
       title: "Experience Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
+  const baseUrl = settings.url.replace(/\/$/, "");
   const cover = resolveTourMedia(tour.coverImageId, gallery);
+  const canonicalPath = `/tours/${tour.slug}`;
+  const fullUrl = `${baseUrl}${canonicalPath}`;
+  const metaTitle = `${tour.title} (${tour.durationLabel})`;
+  const metaDescription = `${tour.summary} Private ${tour.difficulty.toLowerCase()} High Atlas route departing ${tour.departure} · Max elevation ${tour.elevation}.`;
 
   return {
-    title: `${tour.title} (${tour.durationLabel})`,
-    description: `${tour.summary} Departing ${tour.departure}. Elevation up to ${tour.elevation}.`,
+    title: metaTitle,
+    description: metaDescription,
     alternates: {
-      canonical: `/tours/${tour.slug}/`,
+      canonical: canonicalPath,
     },
     openGraph: {
-      title: `${tour.title} | ${settings.name}`,
-      description: tour.summary,
-      url: `${settings.url}/tours/${tour.slug}/`,
+      type: "website",
+      title: `${metaTitle} | ${settings.name}`,
+      description: metaDescription,
+      url: fullUrl,
       images: [
         {
           url: cover.src,
@@ -60,6 +70,12 @@ export async function generateMetadata({
           alt: cover.alt,
         },
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${metaTitle} | ${settings.name}`,
+      description: metaDescription,
+      images: [cover.src],
     },
   };
 }
@@ -77,11 +93,27 @@ export default async function TourPage({ params }: TourPageProps) {
   }
 
   const relatedTours = await getRelatedToursCms(tour.slug, 3);
-  const cover = resolveTourMedia(tour.coverImageId, gallery);
+  const mediaIds =
+    tour.galleryImageIds.length > 0
+      ? [tour.coverImageId, ...tour.galleryImageIds]
+      : [tour.coverImageId];
+  const tourImages = mediaIds.map((id) => resolveTourMedia(id, gallery));
 
   return (
     <>
-      <TouristTripJsonLd tour={tour} cover={cover} settings={settings} />
+      <BreadcrumbJsonLd
+        settings={settings}
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Experiences", href: "/#experiences" },
+          { name: tour.title },
+        ]}
+      />
+      <TouristTripJsonLd
+        tour={tour}
+        images={tourImages}
+        settings={settings}
+      />
       <TourDetailClient
         tour={tour}
         relatedTours={relatedTours}

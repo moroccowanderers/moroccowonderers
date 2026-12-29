@@ -29,6 +29,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   },
   logo: siteConfig.logo,
   ogImage: siteConfig.ogImage,
+  showPrices: false,
   map: {
     enabled: true,
     showOnHomepage: true,

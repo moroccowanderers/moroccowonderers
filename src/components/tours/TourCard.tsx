@@ -12,6 +12,7 @@ interface TourCardProps {
   tour: Tour;
   gallery?: MediaAsset[];
   index?: number;
+  showPrices?: boolean;
 }
 
 function findMedia(idOrUrl: string, gallery: MediaAsset[]): MediaAsset {
@@ -41,6 +42,7 @@ export function TourCard({
   tour,
   gallery = GALLERY_MEDIA,
   index = 0,
+  showPrices = false,
 }: TourCardProps) {
   const cover = findMedia(tour.coverImageId, gallery);
 
@@ -109,23 +111,41 @@ export function TourCard({
 
           {/* Bottom Hairline Footer */}
           <div className="mt-6 flex items-center justify-between border-t border-[#E5DFD7] pt-4">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-[11px] uppercase tracking-[0.12em] text-[#6B6661]">
-                From
-              </span>
-              <span className="text-base font-semibold text-[#181818]">
-                €{tour.startingPriceEur}
-              </span>
-              <span className="text-xs text-[#6B6661]">/ guest</span>
-            </div>
+            {showPrices ? (
+              <>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#6B6661]">
+                    From
+                  </span>
+                  <span className="text-base font-semibold text-[#181818]">
+                    €{tour.startingPriceEur}
+                  </span>
+                  <span className="text-xs text-[#6B6661]">/ guest</span>
+                </div>
 
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#181818] group-hover:translate-x-0.5 transition-transform">
-              {tour.difficulty}
-              <ArrowUpRight
-                className="h-3.5 w-3.5 text-[#6B6661] group-hover:text-[#181818]"
-                strokeWidth={1.5}
-              />
-            </span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#181818] group-hover:translate-x-0.5 transition-transform">
+                  {tour.difficulty}
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-[#6B6661] group-hover:text-[#181818]"
+                    strokeWidth={1.5}
+                  />
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-xs text-[#6B6661]">
+                  {tour.difficulty}
+                </span>
+
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#181818] group-hover:translate-x-0.5 transition-transform">
+                  Explore Journey
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-[#6B6661] group-hover:text-[#181818]"
+                    strokeWidth={1.5}
+                  />
+                </span>
+              </>
+            )}
           </div>
         </div>
       </Link>

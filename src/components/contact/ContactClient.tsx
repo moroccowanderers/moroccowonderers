@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -97,6 +98,22 @@ export function ContactClient({ tours, settings }: ContactClientProps) {
   return (
     <div className="bg-[#FAF9F6] pt-28 pb-24 sm:pt-36 sm:pb-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 flex items-center gap-2 text-xs text-[#6B6661]"
+        >
+          <Link href="/" className="hover:text-[#181818] transition-colors">
+            Home
+          </Link>
+          <span aria-hidden="true" className="text-[#CFC7BC]">
+            /
+          </span>
+          <span aria-current="page" className="font-medium text-[#181818]">
+            Contact
+          </span>
+        </nav>
+
         {/* Header */}
         <Reveal className="max-w-3xl">
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#6B6661]">

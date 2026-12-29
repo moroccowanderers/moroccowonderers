@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Globe, Loader2, Mail, MapPin, Save } from "lucide-react";
+import { Globe, Loader2, Mail, MapPin, Save, Tag } from "lucide-react";
 import type { MediaAsset } from "@/data/media";
 import { normalizeMapEmbedUrl, type SiteSettings } from "@/lib/cms-types";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
@@ -354,6 +354,40 @@ export function SettingsAndMapManager({
               gallery={gallery}
             />
           </div>
+        </div>
+      </div>
+
+      {/* Public Pricing Display */}
+      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <Tag className="h-4 w-4 text-[#B06C4E]" />
+            <div>
+              <h3 className="text-sm font-semibold text-zinc-900">
+                Public Pricing Display
+              </h3>
+              <p className="text-xs text-zinc-500">
+                When turned off, tour prices and estimates are hidden across
+                cards, tour pages, inquiry forms, and SEO metadata (visitors
+                request a custom quote instead).
+              </p>
+            </div>
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.showPrices}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  showPrices: e.target.checked,
+                })
+              }
+              className="h-4 w-4 rounded accent-[#141416]"
+            />
+            Show Prices on Website
+          </label>
         </div>
       </div>
 

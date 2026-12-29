@@ -333,6 +333,10 @@ function mergeSettings(raw?: Partial<SiteSettings>): SiteSettings {
   return {
     ...DEFAULT_SITE_SETTINGS,
     ...raw,
+    showPrices:
+      typeof raw.showPrices === "boolean"
+        ? raw.showPrices
+        : DEFAULT_SITE_SETTINGS.showPrices,
     address: {
       ...DEFAULT_SITE_SETTINGS.address,
       ...(raw.address ?? {}),
@@ -567,5 +571,88 @@ export function revalidateCms(
     revalidatePath("/");
   }
 }
+
+export interface SitemapTimestamps {
+  home?: string;
+  gallery?: string;
+  contact?: string;
+  tours: Record<string, string>;
+}
+
+async function fetchSitemapTimestampsRaw(): Promise<SitemapTimestamps> {
+  if (!hasMongoUri()) {
+    return { tours: {} };
+  }
+  try {
+    const db = await getDb();
+    const [tourDocs, galleryLatest, settingsDoc, homepageDoc] =
+      await Promise.all([
+        db
+          .collection<StoredTourDoc>("tours")
+          .find({}, { projection: { slug: 1, updatedAt: 1 } })
+          .toArray(),
+        db
+          .collection<StoredMediaDoc>("gallery")
+          .find({}, { projection: { updatedAt: 1 } })
+          .sort({ updatedAt: -1 })
+          .limit(1)
+          .toArray(),
+        db
+          .collection<SingleDoc<SiteSettings>>("settings")
+          .findOne({ _id: "site_settings" }, { projection: { updatedAt: 1 } }),
+        db
+          .collection<SingleDoc<HomepageContent>>("homepage")
+          .findOne(
+            { _id: "homepage_content" },
+            { projection: { updatedAt: 1 } }
+          ),
+      ]);
+
+    const tours: Record<string, string> = {};
+    let latestTourDate: string | undefined;
+    for (const doc of tourDocs) {
+      if (doc.slug && doc.updatedAt) {
+        tours[doc.slug] = doc.updatedAt;
+        if (!latestTourDate || doc.updatedAt > latestTourDate) {
+          latestTourDate = doc.updatedAt;
+        }
+      }
+    }
+
+    const homeCandidates = [
+      homepageDoc?.updatedAt,
+      settingsDoc?.updatedAt,
+      latestTourDate,
+    ].filter((v): v is string => Boolean(v));
+    const home =
+      homeCandidates.length > 0
+        ? homeCandidates.sort().reverse()[0]
+        : undefined;
+
+    return {
+      home,
+      gallery: galleryLatest[0]?.updatedAt,
+      contact: settingsDoc?.updatedAt,
+      tours,
+    };
+  } catch (err) {
+    console.error("[CMS] Failed to fetch sitemap timestamps:", err);
+    return { tours: {} };
+  }
+}
+
+export const getSitemapTimestamps = unstable_cache(
+  fetchSitemapTimestampsRaw,
+  ["cms-sitemap-timestamps"],
+  {
+    tags: [
+      CMS_TAGS.tours,
+      CMS_TAGS.gallery,
+      CMS_TAGS.settings,
+      CMS_TAGS.homepage,
+    ],
+    revalidate: 3600,
+  }
+);
 
 export type { Tour, MediaAsset };

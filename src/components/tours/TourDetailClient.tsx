@@ -102,6 +102,9 @@ export function TourDetailClient({
     );
   };
 
+  const showPrices = settings.showPrices;
+  const isCustomQuote = !showPrices || customQuoteMode;
+
   // Gentle tiered group pricing calculation
   const perGuestPrice =
     guests >= 6
@@ -113,10 +116,10 @@ export function TourDetailClient({
 
   const inquiryMessage = [
     `Hello Morocco Wanderers,`,
-    `I would like to ${customQuoteMode ? "request a custom quote" : "book"} for: ${tour.title} (${tour.durationLabel}).`,
+    `I would like to ${isCustomQuote ? "request a custom quote" : "book"} for: ${tour.title} (${tour.durationLabel}).`,
     `Guests: ${guests}`,
     `Preferred Date: ${preferredDate || "Flexible"}`,
-    !customQuoteMode
+    !isCustomQuote
       ? `Estimated Total: €${totalEstimate} (€${perGuestPrice}/guest)`
       : `Request: Tailor-made private quote`,
   ].join("\n");
@@ -153,10 +156,10 @@ export function TourDetailClient({
         experience: `${tour.title} (${tour.durationLabel})`,
         preferred_date: preferredDate || "Flexible",
         guests: String(guests),
-        estimated_price: customQuoteMode
+        estimated_price: isCustomQuote
           ? "Custom Quote"
           : `€${totalEstimate} (€${perGuestPrice}/guest)`,
-        inquiry_type: customQuoteMode
+        inquiry_type: isCustomQuote
           ? "Custom Tour Quote"
           : "Tour Booking Estimate",
         message: guestNotes.trim(),
@@ -185,18 +188,41 @@ export function TourDetailClient({
     <div className="bg-[#FAF9F6] pt-24 pb-28 sm:pt-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         {/* Breadcrumb */}
-        <div className="mb-6 flex items-center justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 text-xs text-[#6B6661]"
+          >
+            <Link
+              href="/"
+              className="hover:text-[#181818] transition-colors"
+            >
+              Home
+            </Link>
+            <span aria-hidden="true" className="text-[#CFC7BC]">
+              /
+            </span>
+            <Link
+              href="/#experiences"
+              className="hover:text-[#181818] transition-colors"
+            >
+              Experiences
+            </Link>
+            <span aria-hidden="true" className="text-[#CFC7BC]">
+              /
+            </span>
+            <span aria-current="page" className="font-medium text-[#181818]">
+              {tour.title}
+            </span>
+          </nav>
+
           <Link
             href="/#experiences"
-            className="inline-flex items-center gap-2 text-xs font-medium text-[#6B6661] hover:text-[#181818] transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6661] hover:text-[#181818] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
-            Back to All Experiences
+            All Experiences
           </Link>
-
-          <span className="hidden sm:inline text-xs text-[#6B6661]">
-            {tour.primaryCategory} · {tour.departure}
-          </span>
         </div>
 
         {/* ASYMMETRIC MULTI-PHOTO EDITORIAL GALLERY HEADER */}
@@ -377,16 +403,25 @@ export function TourDetailClient({
                   ))}
                 </ul>
 
-                <div className="mt-6 flex flex-wrap gap-6 border-t border-[#E5DFD7] pt-4 text-xs text-[#6B6661]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    Departure: <strong className="text-[#181818]">{tour.departure}</strong>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    Best Season: <strong className="text-[#181818]">{tour.bestSeason}</strong>
-                  </span>
-                </div>
+                <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-[#E5DFD7] pt-4 text-xs text-[#6B6661] sm:grid-cols-2">
+                  <div className="flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+                    <dt>Departure:</dt>
+                    <dd className="font-semibold text-[#181818]">
+                      {tour.departure}
+                    </dd>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Calendar
+                      className="h-3.5 w-3.5 shrink-0"
+                      strokeWidth={1.5}
+                    />
+                    <dt>Best Season:</dt>
+                    <dd className="font-semibold text-[#181818]">
+                      {tour.bestSeason}
+                    </dd>
+                  </div>
+                </dl>
               </div>
             </Reveal>
 
@@ -459,20 +494,19 @@ export function TourDetailClient({
                         />
                       </button>
 
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.32, ease: EDITORIAL_EASE }}
-                          >
-                            <div className="border-t border-[#E5DFD7] px-6 py-5 text-sm leading-relaxed text-[#6B6661] font-light">
-                              {item.description}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                      <div
+                        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                          isOpen
+                            ? "grid-rows-[1fr] opacity-100"
+                            : "grid-rows-[0fr] opacity-0"
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="border-t border-[#E5DFD7] px-6 py-5 text-sm leading-relaxed text-[#6B6661] font-light">
+                            {item.description}
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}
@@ -536,34 +570,38 @@ export function TourDetailClient({
               className="scroll-mt-28 lg:sticky lg:top-28 rounded-2xl border border-[#E5DFD7] bg-white p-6 sm:p-7"
             >
               {/* Mode Toggle */}
-              <div className="flex rounded-full border border-[#E5DFD7] bg-[#FAF9F6] p-1 text-xs font-medium">
-                <button
-                  type="button"
-                  onClick={() => setCustomQuoteMode(false)}
-                  className={`flex-1 rounded-full py-2 transition-colors cursor-pointer ${
-                    !customQuoteMode
-                      ? "bg-[#181818] text-[#FAF9F6]"
-                      : "text-[#6B6661] hover:text-[#181818]"
-                  }`}
-                >
-                  Instant Estimate
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCustomQuoteMode(true)}
-                  className={`flex-1 rounded-full py-2 transition-colors cursor-pointer ${
-                    customQuoteMode
-                      ? "bg-[#181818] text-[#FAF9F6]"
-                      : "text-[#6B6661] hover:text-[#181818]"
-                  }`}
-                >
-                  Custom Quote
-                </button>
-              </div>
+              {showPrices && (
+                <div className="flex rounded-full border border-[#E5DFD7] bg-[#FAF9F6] p-1 text-xs font-medium">
+                  <button
+                    type="button"
+                    onClick={() => setCustomQuoteMode(false)}
+                    className={`flex-1 rounded-full py-2 transition-colors cursor-pointer ${
+                      !customQuoteMode
+                        ? "bg-[#181818] text-[#FAF9F6]"
+                        : "text-[#6B6661] hover:text-[#181818]"
+                    }`}
+                  >
+                    Instant Estimate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCustomQuoteMode(true)}
+                    className={`flex-1 rounded-full py-2 transition-colors cursor-pointer ${
+                      customQuoteMode
+                        ? "bg-[#181818] text-[#FAF9F6]"
+                        : "text-[#6B6661] hover:text-[#181818]"
+                    }`}
+                  >
+                    Custom Quote
+                  </button>
+                </div>
+              )}
 
-              {/* Price Header */}
-              <div className="mt-6 border-b border-[#E5DFD7] pb-5">
-                {!customQuoteMode ? (
+              {/* Price / Concierge Header */}
+              <div
+                className={`${showPrices ? "mt-6" : ""} border-b border-[#E5DFD7] pb-5`}
+              >
+                {!isCustomQuote ? (
                   <>
                     <div className="flex items-baseline justify-between">
                       <div>
@@ -843,6 +881,7 @@ export function TourDetailClient({
                 tour={rel}
                 gallery={allGallery}
                 index={idx}
+                showPrices={showPrices}
               />
             ))}
           </div>
@@ -852,17 +891,28 @@ export function TourDetailClient({
       {/* Mobile Sticky Bottom Booking Bar */}
       <div className="fixed bottom-0 inset-x-0 z-30 border-t border-[#E5DFD7] bg-[#FAF9F6]/95 backdrop-blur-md px-5 py-3 lg:hidden">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.14em] text-[#6B6661]">
-              From
-            </p>
-            <p className="text-base font-semibold text-[#181818]">
-              €{tour.startingPriceEur}{" "}
-              <span className="text-xs font-normal text-[#6B6661]">
-                / guest
-              </span>
-            </p>
-          </div>
+          {showPrices ? (
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.14em] text-[#6B6661]">
+                From
+              </p>
+              <p className="text-base font-semibold text-[#181818]">
+                €{tour.startingPriceEur}{" "}
+                <span className="text-xs font-normal text-[#6B6661]">
+                  / guest
+                </span>
+              </p>
+            </div>
+          ) : (
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.14em] text-[#6B6661]">
+                {tour.durationLabel}
+              </p>
+              <p className="text-sm font-semibold text-[#181818]">
+                Private &amp; Custom Quote
+              </p>
+            </div>
+          )}
           <a
             href="#booking-card"
             className="rounded-full bg-[#181818] px-6 py-2.5 text-xs font-medium text-[#FAF9F6]"
