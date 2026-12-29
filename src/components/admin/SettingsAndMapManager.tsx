@@ -170,10 +170,10 @@ export function SettingsAndMapManager({
 
           <label className="block">
             <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
-              Instagram URL
+              Instagram URL or Handle
             </span>
             <input
-              type="url"
+              type="text"
               value={form.social.instagram}
               onChange={(e) =>
                 setForm({
@@ -181,6 +181,7 @@ export function SettingsAndMapManager({
                   social: { ...form.social, instagram: e.target.value },
                 })
               }
+              placeholder="https://www.instagram.com/ismail_i.h01"
               className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 text-sm focus:border-zinc-900 focus:bg-white focus:outline-none"
             />
           </label>

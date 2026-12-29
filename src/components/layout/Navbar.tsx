@@ -5,9 +5,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, Instagram } from "lucide-react";
 import { BRAND_LOGO } from "@/data/media";
-import { buildWhatsAppLink, type SiteSettings } from "@/lib/cms-types";
+import {
+  buildWhatsAppLink,
+  getInstagramHandle,
+  normalizeInstagramUrl,
+  type SiteSettings,
+} from "@/lib/cms-types";
 import { EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 
 const NAV_LINKS = [
@@ -52,6 +57,8 @@ export function Navbar({ settings }: NavbarProps) {
 
   const isTransparent = isHome && !scrolled && !mobileOpen;
   const logoSrc = settings.logo || BRAND_LOGO.src;
+  const instagramUrl = normalizeInstagramUrl(settings.social.instagram);
+  const instagramHandle = getInstagramHandle(settings.social.instagram);
 
   return (
     <>
@@ -112,6 +119,23 @@ export function Navbar({ settings }: NavbarProps) {
 
           {/* Desktop CTA + Mobile Toggle */}
           <div className="flex items-center gap-3">
+            {instagramUrl && (
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Follow ${instagramHandle || settings.name} on Instagram`}
+                title={instagramHandle ? `Instagram (${instagramHandle})` : "Instagram"}
+                className={`hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 ${
+                  isTransparent
+                    ? "border-white/30 text-white hover:bg-white/10"
+                    : "border-[#E5DFD7] text-[#181818] hover:border-[#181818] hover:bg-[#F3EFEA]"
+                }`}
+              >
+                <Instagram className="h-4 w-4" strokeWidth={1.5} />
+              </a>
+            )}
+
             <Link
               href="/contact"
               className={`hidden sm:inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-medium tracking-[0.01em] transition-all duration-300 ${
@@ -202,6 +226,18 @@ export function Navbar({ settings }: NavbarProps) {
               >
                 WhatsApp Concierge
               </a>
+              {instagramUrl && (
+                <a
+                  href={instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-[#E5DFD7] bg-white px-6 py-3.5 text-sm font-medium text-[#181818]"
+                >
+                  <Instagram className="h-4 w-4" strokeWidth={1.5} />
+                  <span>{instagramHandle || "Instagram"}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </a>
+              )}
             </div>
           </motion.div>
         )}

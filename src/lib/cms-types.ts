@@ -137,6 +137,48 @@ export function buildMailtoLink(
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+export function normalizeInstagramUrl(input?: string): string {
+  const trimmed = (input ?? "").trim();
+  if (!trimmed) return "";
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+
+  const handle = trimmed.replace(/^@+/, "").replace(/^\/+|\/+$/g, "");
+  if (!handle) return "";
+  return `https://www.instagram.com/${handle}`;
+}
+
+export function getInstagramHandle(input?: string): string {
+  const trimmed = (input ?? "").trim();
+  if (!trimmed) return "";
+
+  try {
+    const withProtocol = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : trimmed.includes("instagram.com")
+        ? `https://${trimmed}`
+        : null;
+
+    if (withProtocol) {
+      const parsed = new URL(withProtocol);
+      const firstSegment = parsed.pathname
+        .split("/")
+        .map((s) => s.trim())
+        .filter(Boolean)[0];
+      if (firstSegment) {
+        return `@${firstSegment.replace(/^@+/, "")}`;
+      }
+    }
+  } catch {
+    // Fall back to direct handle formatting
+  }
+
+  const cleaned = trimmed.replace(/^@+/, "").replace(/^\/+|\/+$/g, "");
+  return cleaned ? `@${cleaned}` : "";
+}
+
 /**
  * Extracts a safe Google Maps / OpenStreetMap embed URL whether the admin
  * pastes a full <iframe> snippet, a direct embed URL, or a place/coordinates query.

@@ -4,21 +4,29 @@ import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, MapPin, Expand } from "lucide-react";
+import { ArrowUpRight, Instagram, MapPin, Expand } from "lucide-react";
 import {
   MEDIA_CATEGORIES,
   type MediaAsset,
   type MediaCategory,
 } from "@/data/media";
+import { getInstagramHandle, normalizeInstagramUrl } from "@/lib/cms-types";
 import { Reveal, EDITORIAL_EASE } from "@/components/motion/MotionPrimitives";
 import { Lightbox } from "@/components/ui/Lightbox";
 
 interface GalleryClientProps {
   photos: MediaAsset[];
   totalTours: number;
+  instagramUrl?: string;
 }
 
-export function GalleryClient({ photos, totalTours }: GalleryClientProps) {
+export function GalleryClient({
+  photos,
+  totalTours,
+  instagramUrl,
+}: GalleryClientProps) {
+  const normalizedInstagramUrl = normalizeInstagramUrl(instagramUrl);
+  const instagramHandle = getInstagramHandle(instagramUrl);
   const [selectedCategory, setSelectedCategory] =
     useState<MediaCategory>("All");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -184,6 +192,18 @@ export function GalleryClient({ photos, totalTours }: GalleryClientProps) {
             </h2>
           </div>
           <div className="flex flex-wrap gap-3">
+            {normalizedInstagramUrl && (
+              <a
+                href={normalizedInstagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD7] bg-white px-6 py-3 text-xs font-medium text-[#181818] hover:border-[#181818] transition-colors"
+              >
+                <Instagram className="h-3.5 w-3.5 text-[#B06C4E]" strokeWidth={1.5} />
+                Follow {instagramHandle || "Instagram"}
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </a>
+            )}
             <Link
               href="/#experiences"
               className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD7] bg-white px-6 py-3 text-xs font-medium text-[#181818] hover:border-[#181818] transition-colors"

@@ -23,7 +23,7 @@ export const siteConfig = {
     country: "MA",
   },
   social: {
-    instagram: "https://instagram.com/moroccowanderers",
+    instagram: "https://www.instagram.com/ismail_i.h01",
   },
   logo: "/images/logo.png",
   ogImage: "/images/gallery/31.jpg",

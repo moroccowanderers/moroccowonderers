@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
+  Instagram,
   Loader2,
   Mail,
   MapPin,
@@ -19,6 +20,8 @@ import { EDITORIAL_MEDIA } from "@/data/media";
 import {
   buildMailtoLink,
   buildWhatsAppLink,
+  getInstagramHandle,
+  normalizeInstagramUrl,
   type CmsTour,
   type SiteSettings,
 } from "@/lib/cms-types";
@@ -64,6 +67,8 @@ export function ContactClient({ tours, settings }: ContactClientProps) {
     `Trip Inquiry: ${experience} — ${name || `${settings.name} Guest`}`,
     formattedMessage
   );
+  const instagramUrl = normalizeInstagramUrl(settings.social.instagram);
+  const instagramHandle = getInstagramHandle(settings.social.instagram);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -458,6 +463,27 @@ export function ContactClient({ tours, settings }: ContactClientProps) {
                       <p>{settings.responseHours}</p>
                     </div>
                   </div>
+
+                  {instagramUrl && (
+                    <div className="flex items-start gap-3">
+                      <Instagram
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#181818]"
+                        strokeWidth={1.5}
+                      />
+                      <div>
+                        <p className="font-medium text-[#181818]">Instagram</p>
+                        <a
+                          href={instagramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 hover:text-[#181818] underline underline-offset-4"
+                        >
+                          <span>{instagramHandle || instagramUrl}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </Reveal>

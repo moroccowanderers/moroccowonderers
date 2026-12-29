@@ -7,6 +7,7 @@ import {
   DEFAULT_SITE_SETTINGS,
 } from "@/lib/cms-defaults";
 import {
+  normalizeInstagramUrl,
   normalizeMapEmbedUrl,
   type CmsTour,
   type HomepageContent,
@@ -391,6 +392,7 @@ export async function updateSiteSettingsCms(
   const col = db.collection<SingleDoc<SiteSettings>>("settings");
   const merged = mergeSettings(next);
   merged.map.embedUrl = normalizeMapEmbedUrl(merged.map.embedUrl);
+  merged.social.instagram = normalizeInstagramUrl(merged.social.instagram);
 
   await col.updateOne(
     { _id: "site_settings" },

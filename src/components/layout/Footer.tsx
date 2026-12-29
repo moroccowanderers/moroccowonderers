@@ -1,10 +1,19 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import {
+  ArrowUpRight,
+  Instagram,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 import { BRAND_LOGO } from "@/data/media";
 import {
   buildWhatsAppLink,
+  getInstagramHandle,
+  normalizeInstagramUrl,
   type CmsTour,
   type SiteSettings,
 } from "@/lib/cms-types";
@@ -32,6 +41,8 @@ export function Footer({ settings, tours }: FooterProps) {
     .slice(0, 4);
 
   const logoSrc = settings.logo || BRAND_LOGO.src;
+  const instagramUrl = normalizeInstagramUrl(settings.social.instagram);
+  const instagramHandle = getInstagramHandle(settings.social.instagram);
 
   return (
     <footer className="bg-[#181818] text-[#FAF9F6] border-t border-white/10">
@@ -78,6 +89,20 @@ export function Footer({ settings, tours }: FooterProps) {
                 <Phone className="h-3.5 w-3.5 text-[#B06C4E]" strokeWidth={1.5} />
                 <span>{settings.phoneDisplay}</span>
               </a>
+              {instagramUrl && (
+                <a
+                  href={instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5 hover:text-white transition-colors"
+                >
+                  <Instagram
+                    className="h-3.5 w-3.5 text-[#B06C4E]"
+                    strokeWidth={1.5}
+                  />
+                  <span>{instagramHandle || "Instagram"}</span>
+                </a>
+              )}
             </div>
           </div>
 
@@ -159,7 +184,7 @@ export function Footer({ settings, tours }: FooterProps) {
               </li>
             </ul>
 
-            <div className="pt-3">
+            <div className="flex flex-wrap gap-2.5 pt-3">
               <a
                 href={buildWhatsAppLink(
                   settings.whatsappNumber,
@@ -173,6 +198,18 @@ export function Footer({ settings, tours }: FooterProps) {
                 WhatsApp
                 <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
               </a>
+              {instagramUrl && (
+                <a
+                  href={instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-medium text-[#FAF9F6] hover:bg-white hover:text-[#181818] transition-colors"
+                >
+                  <Instagram className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  Instagram
+                  <ArrowUpRight className="h-3 w-3" strokeWidth={1.5} />
+                </a>
+              )}
             </div>
           </div>
         </div>

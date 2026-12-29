@@ -1,7 +1,11 @@
 import React from "react";
 import type { Tour } from "@/data/tours";
 import type { MediaAsset } from "@/data/media";
-import { buildWhatsAppLink, type SiteSettings } from "@/lib/cms-types";
+import {
+  buildWhatsAppLink,
+  normalizeInstagramUrl,
+  type SiteSettings,
+} from "@/lib/cms-types";
 
 function normalizeBaseUrl(url: string): string {
   return (url || "https://moroccowanderers.com").replace(/\/$/, "");
@@ -52,6 +56,7 @@ export function TravelAgencyJsonLd({ settings }: { settings: SiteSettings }) {
     settings.whatsappNumber,
     `Hello ${settings.name}, I would like to inquire about a High Atlas trek.`
   );
+  const instagramUrl = normalizeInstagramUrl(settings.social.instagram);
 
   const schema = {
     "@context": "https://schema.org",
@@ -123,7 +128,7 @@ export function TravelAgencyJsonLd({ settings }: { settings: SiteSettings }) {
             areaServed: "MA",
           },
         ],
-        sameAs: settings.social.instagram ? [settings.social.instagram] : [],
+        sameAs: instagramUrl ? [instagramUrl] : [],
       },
       {
         "@type": "WebSite",

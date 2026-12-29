@@ -60,7 +60,11 @@ export default async function GalleryPage() {
         items={[{ name: "Home", href: "/" }, { name: "Lookbook Gallery" }]}
       />
       <GalleryPageJsonLd photos={photos} settings={settings} />
-      <GalleryClient photos={photos} totalTours={tours.length} />
+      <GalleryClient
+        photos={photos}
+        totalTours={tours.length}
+        instagramUrl={settings.social.instagram}
+      />
     </>
   );
 }

@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Compass,
   Clock,
+  Instagram,
   Mountain,
   SlidersHorizontal,
   Sparkles,
@@ -29,6 +30,8 @@ import {
 import type { MediaAsset } from "@/data/media";
 import {
   buildWhatsAppLink,
+  getInstagramHandle,
+  normalizeInstagramUrl,
   type CmsTour,
   type HomepageContent,
   type SiteSettings,
@@ -124,6 +127,8 @@ export function HomeClient({
   const secondaryFeaturedTour =
     tours.find((t) => t.slug === homepage.expeditionBanner.secondaryTourSlug) ??
     tours[1];
+  const instagramUrl = normalizeInstagramUrl(settings.social.instagram);
+  const instagramHandle = getInstagramHandle(settings.social.instagram);
 
   return (
     <>
@@ -665,13 +670,27 @@ export function HomeClient({
               </h2>
             </div>
 
-            <Link
-              href="/gallery"
-              className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-[#E5DFD7] bg-white px-5 py-2.5 text-xs font-medium text-[#181818] transition-colors hover:border-[#181818]"
-            >
-              {homepage.lookbookSection.ctaLabel} ({gallery.length})
-              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+              {instagramUrl && (
+                <a
+                  href={instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD7] bg-white px-5 py-2.5 text-xs font-medium text-[#181818] transition-colors hover:border-[#181818]"
+                >
+                  <Instagram className="h-3.5 w-3.5 text-[#B06C4E]" strokeWidth={1.5} />
+                  Follow {instagramHandle || "Instagram"}
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </a>
+              )}
+              <Link
+                href="/gallery"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E5DFD7] bg-white px-5 py-2.5 text-xs font-medium text-[#181818] transition-colors hover:border-[#181818]"
+              >
+                {homepage.lookbookSection.ctaLabel} ({gallery.length})
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </Link>
+            </div>
           </Reveal>
         </div>
 
