@@ -72,21 +72,30 @@ export function Footer({ settings, tours }: FooterProps) {
 
             <div className="flex flex-col gap-2.5 pt-2 text-xs text-[#E5DFD7]/80">
               <div className="flex items-center gap-2.5">
-                <MapPin className="h-3.5 w-3.5 text-[#B06C4E]" strokeWidth={1.5} />
+                <MapPin
+                  className="h-3.5 w-3.5 text-[#B06C4E]"
+                  strokeWidth={1.5}
+                />
                 <span>{settings.baseLocation}</span>
               </div>
               <a
                 href={`mailto:${settings.email}`}
                 className="flex items-center gap-2.5 hover:text-white transition-colors"
               >
-                <Mail className="h-3.5 w-3.5 text-[#B06C4E]" strokeWidth={1.5} />
+                <Mail
+                  className="h-3.5 w-3.5 text-[#B06C4E]"
+                  strokeWidth={1.5}
+                />
                 <span>{settings.email}</span>
               </a>
               <a
                 href={`tel:${settings.phoneHref}`}
                 className="flex items-center gap-2.5 hover:text-white transition-colors"
               >
-                <Phone className="h-3.5 w-3.5 text-[#B06C4E]" strokeWidth={1.5} />
+                <Phone
+                  className="h-3.5 w-3.5 text-[#B06C4E]"
+                  strokeWidth={1.5}
+                />
                 <span>{settings.phoneDisplay}</span>
               </a>
               {instagramUrl && (
@@ -220,7 +229,7 @@ export function Footer({ settings, tours }: FooterProps) {
             © {new Date().getFullYear()} {settings.name} ({settings.domain}).
             All rights reserved.
           </p>
-          <div className="flex items-center gap-4">
+          {/*<div className="flex items-center gap-4">
             <span className="text-[#FAF9F6]">EN</span>
             <span className="text-white/20">/</span>
             <span title="French edition coming soon" className="text-[#E5DFD7]/40">
@@ -230,7 +239,7 @@ export function Footer({ settings, tours }: FooterProps) {
             <span title="Spanish edition coming soon" className="text-[#E5DFD7]/40">
               ES
             </span>
-          </div>
+          </div>*/}
         </div>
       </div>
     </footer>
